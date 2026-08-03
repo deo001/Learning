@@ -12,7 +12,7 @@ class StoreNoteRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -24,6 +24,8 @@ class StoreNoteRequest extends FormRequest
     {
         return [
             //
+            'title' => 'required|string|max:255|unique:notes,title',
+            'content' => 'required|min:10|string',
         ];
     }
 }

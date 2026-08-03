@@ -13,7 +13,9 @@ class NoteController extends Controller
      */
     public function index()
     {
-        //
+        // show the list of notes
+        $notes = Note::paginate(5);
+        return view('notes.index', compact('notes'));
     }
 
     /**
@@ -22,6 +24,7 @@ class NoteController extends Controller
     public function create()
     {
         //
+        return view('notes.create');
     }
 
     /**
@@ -30,6 +33,8 @@ class NoteController extends Controller
     public function store(StoreNoteRequest $request)
     {
         //
+        Note::create($request->validated());
+        return redirect()->route('notes.index')->with('success', 'Note created successfully!');
     }
 
     /**
@@ -38,6 +43,7 @@ class NoteController extends Controller
     public function show(Note $note)
     {
         //
+        return view('notes.show', compact('note'));
     }
 
     /**
@@ -46,6 +52,7 @@ class NoteController extends Controller
     public function edit(Note $note)
     {
         //
+        return view('notes.edit', compact('note'));
     }
 
     /**
@@ -54,6 +61,8 @@ class NoteController extends Controller
     public function update(UpdateNoteRequest $request, Note $note)
     {
         //
+        $note->update($request->validated());
+        return redirect()->route('notes.index')->with('success', 'Note updated successfully!');
     }
 
     /**
@@ -62,5 +71,7 @@ class NoteController extends Controller
     public function destroy(Note $note)
     {
         //
+        $note->delete();
+        return redirect()->route('notes.index')->with('success', 'Note deleted successfully!');
     }
 }

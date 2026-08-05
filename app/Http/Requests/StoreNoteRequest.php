@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreNoteRequest extends FormRequest
 {
@@ -23,9 +23,13 @@ class StoreNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
-            'title' => 'required|string|max:255|unique:notes,title',
-            'content' => 'required|min:10|string',
+            'title' => ['required', 'string', 'max:255', 'unique:notes,title'],
+            'content' => ['required', 'string', 'min:10'],
+            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            'status' => ['required', Rule::in(['pending', 'in_progress', 'done'])],
+            'progress' => ['required', 'integer', 'between:0,100'],
+            'priority' => ['required', Rule::in(['low', 'medium', 'high'])],
+            'due_date' => ['nullable', 'date'],
         ];
     }
 }

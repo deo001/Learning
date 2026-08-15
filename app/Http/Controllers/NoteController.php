@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreNoteRequest;
 use App\Http\Requests\UpdateNoteRequest;
 use App\Models\Note;
+use Illuminate\Http\RedirectResponse;
 
 class NoteController extends Controller
 {
@@ -32,9 +33,9 @@ class NoteController extends Controller
      */
     public function store(StoreNoteRequest $request)
     {
-        //
         Note::create($request->validated());
-        return redirect()->route('notes.index')->with('success', 'Note created successfully!');
+
+        return $this->redirectToIndex('Note created successfully!');
     }
 
     /**
@@ -60,9 +61,9 @@ class NoteController extends Controller
      */
     public function update(UpdateNoteRequest $request, Note $note)
     {
-        //
         $note->update($request->validated());
-        return redirect()->route('notes.index')->with('success', 'Note updated successfully!');
+
+        return $this->redirectToIndex('Note updated successfully!');
     }
 
     /**
@@ -70,8 +71,16 @@ class NoteController extends Controller
      */
     public function destroy(Note $note)
     {
-        //
         $note->delete();
-        return redirect()->route('notes.index')->with('success', 'Note deleted successfully!');
+
+        return $this->redirectToIndex('Note deleted successfully!');
+    }
+
+    /**
+     * Redirect back to the note listing with a success message.
+     */
+    private function redirectToIndex(string $message): RedirectResponse
+    {
+        return redirect()->route('notes.index')->with('success', $message);
     }
 }

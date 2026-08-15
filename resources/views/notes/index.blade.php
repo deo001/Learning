@@ -6,13 +6,9 @@
 
             @include('paertials.success-mesage')
 
-            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
-                <div>
-                    <h2 class="text-dark-emphasis m-0 mb-1">Notes</h2>
-                    <p class="text-muted">List of all notes</p>
-                </div>
+            <x-page-header title="Notes" subtitle="List of all notes" class="pb-3 border-bottom">
                 <a href="{{ route('notes.create') }}" class="btn btn-primary">Create Note</a>
-            </div>
+            </x-page-header>
 
             <table class="table table-striped ">
                 <thead>

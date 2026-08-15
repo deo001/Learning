@@ -3,6 +3,9 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-8">
+
+                @include('paertials.error-mesage')
+
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
                         <h2 class="text-dark-emphasis m-0 mb-1">Edit Note</h2>

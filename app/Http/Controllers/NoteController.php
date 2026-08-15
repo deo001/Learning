@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreNoteRequest;
 use App\Http\Requests\UpdateNoteRequest;
 use App\Models\Note;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class NoteController extends Controller
 {
@@ -13,8 +15,8 @@ class NoteController extends Controller
      */
     public function index()
     {
-        // show the list of notes
         $notes = Note::paginate(5);
+
         return view('notes.index', compact('notes'));
     }
 
@@ -23,7 +25,6 @@ class NoteController extends Controller
      */
     public function create()
     {
-        //
         return view('notes.create');
     }
 
@@ -32,8 +33,16 @@ class NoteController extends Controller
      */
     public function store(StoreNoteRequest $request)
     {
-        //
-        Note::create($request->validated());
+        try {
+            Note::create($request->validated());
+        } catch (Throwable $e) {
+            Log::error('Failed to create note.', ['exception' => $e]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'The note could not be created. Please try again.');
+        }
+
         return redirect()->route('notes.index')->with('success', 'Note created successfully!');
     }
 
@@ -42,7 +51,6 @@ class NoteController extends Controller
      */
     public function show(Note $note)
     {
-        //
         return view('notes.show', compact('note'));
     }
 
@@ -51,7 +59,6 @@ class NoteController extends Controller
      */
     public function edit(Note $note)
     {
-        //
         return view('notes.edit', compact('note'));
     }
 
@@ -60,8 +67,16 @@ class NoteController extends Controller
      */
     public function update(UpdateNoteRequest $request, Note $note)
     {
-        //
-        $note->update($request->validated());
+        try {
+            $note->update($request->validated());
+        } catch (Throwable $e) {
+            Log::error('Failed to update note.', ['note_id' => $note->id, 'exception' => $e]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'The note could not be updated. Please try again.');
+        }
+
         return redirect()->route('notes.index')->with('success', 'Note updated successfully!');
     }
 
@@ -70,8 +85,15 @@ class NoteController extends Controller
      */
     public function destroy(Note $note)
     {
-        //
-        $note->delete();
+        try {
+            $note->delete();
+        } catch (Throwable $e) {
+            Log::error('Failed to delete note.', ['note_id' => $note->id, 'exception' => $e]);
+
+            return redirect()->route('notes.index')
+                ->with('error', 'The note could not be deleted. Please try again.');
+        }
+
         return redirect()->route('notes.index')->with('success', 'Note deleted successfully!');
     }
 }

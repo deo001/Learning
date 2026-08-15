@@ -5,6 +5,7 @@
         <div class="col-12 col-xl-10">
 
             @include('paertials.success-mesage')
+            @include('paertials.error-mesage')
 
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>

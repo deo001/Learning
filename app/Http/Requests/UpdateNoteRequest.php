@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateNoteRequest extends FormRequest
 {
@@ -23,7 +24,12 @@ class UpdateNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255|unique:notes,title',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('notes', 'title')->ignore($this->route('note')),
+            ],
             'content' => 'required|min:10|string',
         ];
     }

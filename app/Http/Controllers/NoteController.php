@@ -5,16 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreNoteRequest;
 use App\Http\Requests\UpdateNoteRequest;
 use App\Models\Note;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class NoteController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // show the list of notes
-        $notes = Note::paginate(5);
+        // show the list of the authenticated user's notes
+        $notes = $request->user()->notes()->latest()->paginate(5);
         return view('notes.index', compact('notes'));
     }
 
@@ -33,7 +35,7 @@ class NoteController extends Controller
     public function store(StoreNoteRequest $request)
     {
         //
-        Note::create($request->validated());
+        $request->user()->notes()->create($request->validated());
         return redirect()->route('notes.index')->with('success', 'Note created successfully!');
     }
 
@@ -42,7 +44,8 @@ class NoteController extends Controller
      */
     public function show(Note $note)
     {
-        //
+        Gate::authorize('view', $note);
+
         return view('notes.show', compact('note'));
     }
 
@@ -51,7 +54,8 @@ class NoteController extends Controller
      */
     public function edit(Note $note)
     {
-        //
+        Gate::authorize('update', $note);
+
         return view('notes.edit', compact('note'));
     }
 
@@ -60,7 +64,8 @@ class NoteController extends Controller
      */
     public function update(UpdateNoteRequest $request, Note $note)
     {
-        //
+        Gate::authorize('update', $note);
+
         $note->update($request->validated());
         return redirect()->route('notes.index')->with('success', 'Note updated successfully!');
     }
@@ -70,7 +75,8 @@ class NoteController extends Controller
      */
     public function destroy(Note $note)
     {
-        //
+        Gate::authorize('delete', $note);
+
         $note->delete();
         return redirect()->route('notes.index')->with('success', 'Note deleted successfully!');
     }

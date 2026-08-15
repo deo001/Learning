@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateNoteRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class UpdateNoteRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('update', $this->route('note')) ?? false;
     }
 
     /**
@@ -23,8 +24,15 @@ class UpdateNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string|max:255|unique:notes,title',
-            'content' => 'required|min:10|string',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('notes', 'title')
+                    ->where('user_id', $this->user()->id)
+                    ->ignore($this->route('note')),
+            ],
+            'content' => 'required|string|min:10|max:10000',
         ];
     }
 }
